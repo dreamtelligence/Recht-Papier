@@ -1,5 +1,13 @@
 # Produkt-Fallstudie: Präsentation und Scrollkorrektur
 
+## Galerie vom 14. Dezember 2026
+
+Die sechs nummerierten Schritte und drei ergänzenden Ansichten zeigen die [aktuelle Oberfläche](../../../apps/mobile/public/portfolio/vorschau/) aus dem mobilen Clientstand `369efb4`. Die Bilder stammen aus einer lokalen React-Native-Web-Vorschau mit den drei fiktiven Beispielen. Das Layout misst 390 × 780, die Aufnahmen 780 × 1560 Pixel. Anmeldung, Dateiauswahl, Navigation und Backend wurden für die Aufnahmen simuliert. Die Beispieldaten stammen aus `demo-data.json`. Der öffentliche Build liefert ausschließlich die Bilder und die bestehende statische Demo aus.
+
+Die [früheren iOS-Aufnahmen](../native/README.md) dokumentieren weiterhin den damaligen Simulatorlauf und den nativen Export. Das Startbild im Seitenkopf bleibt unverändert. Die folgenden Abschnitte beschreiben den ursprünglichen Stand von November. Der aktuelle Browsertest prüft alle neun Bilder einschließlich der Ziele zum Vergrößern. Mit `PORTFOLIO_TEST_OUTPUT` lässt sich die Ausgabe von `verify-browser.mjs` außerhalb des Projekts ablegen.
+
+## Ursprünglicher Stand im November 2026
+
 Nutzerauftrag vom 10.11.2026: Recht & Papier als umfassenderes Produkt für Recruiter und technische Hiring Manager verständlich zeigen. Der geprüfte Kündigungsablauf ist ein Teil der Produktvision und bleibt vollständig als nachgelagerte Technische Demo erhalten.
 
 ## Befund vor der Änderung

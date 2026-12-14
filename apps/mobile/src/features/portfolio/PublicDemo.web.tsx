@@ -90,8 +90,8 @@ export default function PublicDemo() {
           Recht <i>&amp;</i> Papier<span>Eine Produkt-Fallstudie</span>
         </a>
         <nav aria-label="Hauptnavigation">
-          <a href="#produkt">Produkt</a>
-          <a href="#ios-app">iOS-App</a>
+          <a href="#produkt">Projektstand</a>
+          <a href="#ios-app">App</a>
           <a href="#gestaltung">UI/UX</a>
           <a href="#architektur">Entwicklung</a>
           <a href="#technische-demo">Technische Demo</a>
@@ -107,28 +107,18 @@ export default function PublicDemo() {
           <div className="section-top">
             <div>
               <p className="eyebrow">05 / TECHNISCHE DEMO</p>
-              <h2 id="demo-heading">Technische Demo.</h2>
+              <h2 id="demo-heading">Einen Beispielfall ausprobieren.</h2>
             </div>
             <p className="section-caption">
-              An drei fiktiven Fällen lässt sich der technisch geprüfte Ablauf
-              ausprobieren: eine ordentliche Kündigung durch den Arbeitgeber,
-              betrachtet aus Sicht des Arbeitnehmers.
+              Wählen Sie eine der drei fiktiven Kündigungen, prüfen Sie
+              die Angaben und öffnen Sie den Bericht.
             </p>
           </div>
           <div className="disclosure">
-            <strong>So funktioniert die Demo.</strong>{" "}
-            Die Ergebnisse wurden vorab mit dem Backend erzeugt und gespeichert.
-            Beim Durchklicken startet keine neue KI-Analyse. Eigene Dokumente
-            lassen sich hier nicht hochladen.
+            Das Backend hat die Ergebnisse vorab berechnet. In der Demo
+            lassen sich keine eigenen Dokumente hochladen oder neue Analysen starten.
           </div>
-          <section id="faelle" className="cases-section">
-            <div className="section-top">
-              <div>
-                <p className="eyebrow">FALL AUSWÄHLEN</p>
-                <h2>Wählen Sie einen Beispielfall.</h2>
-              </div>
-              <span className="small">Unterlagen, Angaben und Ergebnis ansehen.</span>
-            </div>
+          <section id="faelle" className="cases-section" aria-label="Beispielfälle">
             <div
               className="case-grid"
               role="group"
@@ -219,9 +209,9 @@ export default function PublicDemo() {
                       Zitat.
                     </p>
                     <p>
-                      Die Beispielunterlagen verwenden eindeutige
-                      Feldbezeichnungen. Andere PDFs werden manuell zugeordnet.
-                      Scans und Bilder benötigen künftig OCR.
+                      Die Beispielunterlagen enthalten eindeutig beschriftete
+                      Felder. Scans und freie Texte unterstützt die automatische
+                      Zuordnung bisher nicht.
                     </p>
                     <a
                       href={`/portfolio/${demo.id}-document.pdf`}
@@ -433,32 +423,31 @@ export default function PublicDemo() {
             </div>
             <div>
               <strong>40</strong>
-              <span>deterministische Ausführungen</span>
+              <span>Testläufe mit erwartetem Ergebnis</span>
             </div>
             <div>
-              <strong>27</strong>
-              <span>bestandene Edge-Tests</span>
+              <strong>22</strong>
+              <span>Prüfschritte vom Login bis zum Export</span>
             </div>
             <div>
-              <strong>192</strong>
-              <span>bestandene Python-Tests</span>
+              <strong>3</strong>
+              <span>Beispielfälle zum Ausprobieren</span>
             </div>
           </div>
           <p className="evidence-context">
-            Stand der dokumentierten Prüfungen: 10. November 2026. 16
-            Entwicklungsfälle und acht separate Abnahmefälle wurden geprüft,
-            die Abnahmefälle jeweils dreimal. Alle Ergebnisse entsprachen den
-            hinterlegten Erwartungen. Diese Tests decken die eingebauten Regeln
-            ab; sie ersetzen keine juristische Prüfung.
+            Im November 2026 liefen 16 Entwicklungsfälle einmal und acht
+            weitere Testfälle jeweils dreimal. In einer getrennten Testumgebung
+            wurde der Ablauf bis zum PDF-Export im iOS-Simulator geprüft.
+            Die neue Oberfläche kam im Dezember hinzu.
           </p>
           <div className="evidence-links">
-            <a href="https://github.com/dreamtelligence/Recht-Papier/blob/main/docs/portfolio/backend-e2e.json">
-              <span>Echter Backend-Pfad</span>
-              <strong>PDF → Analyse → bestätigter Bericht ↗</strong>
+            <a href="https://github.com/dreamtelligence/Recht-Papier/blob/main/docs/research/2026-11-16-isolated-rollout.md">
+              <span>Testumgebung</span>
+              <strong>Vom Login bis zum PDF-Export ↗</strong>
             </a>
             <a href="https://github.com/dreamtelligence/Recht-Papier/blob/main/docs/portfolio/corpus-before-after.json">
               <span>Quellenkorrektur</span>
-              <strong>§ 622 BGB: 1.931 → 2.308 Zeichen ↗</strong>
+              <strong>Fehlende Textstellen in § 622 BGB ergänzt ↗</strong>
             </a>
             <a href="https://github.com/dreamtelligence/Recht-Papier/blob/main/docs/portfolio/before-after.json">
               <span>Regressionsnachweis</span>
@@ -473,38 +462,22 @@ export default function PublicDemo() {
             <summary>Fachliche Grenzen und offene Abnahmen</summary>
             <ul>
               <li>
-                Keine anwaltliche Validierung oder Freigabe für echte
-                Rechtsberatung. Technische Prüfungen und Nutzerbestätigung
-                ersetzen keine juristische Prüfung.
+                Die technische Prüfung ersetzt keine anwaltliche Beurteilung.
+                Die App bewertet die Wirksamkeit einer Kündigung nicht abschließend.
               </li>
               <li>
-                Kontrollierte Fristen ausschließlich unter den bestätigten
-                Voraussetzungen; gerichtlicher Feiertagskalender NRW 2026/2027.
-                Tarifabweichungen, unklarer Zugang und Sonderfälle bleiben
-                offen.
+                Die Berechnung verwendet den Feiertagskalender für NRW
+                2026 und 2027. Unklare Zugangstage, abweichende Tarifregeln
+                und Sonderfälle bleiben offen.
               </li>
               <li>
-                Qwen / Gemini: kein vollständig abgeschlossener Vergleich.
-                GPU-Kapazität und Quote begrenzten den Versuch; auswertbare
-                Modelltexte enthielten Fehler. Freie Modellschlussfolgerungen
-                bleiben gesperrt.
+                Freie Modellantworten sind für die Fristberechnung gesperrt.
+                Der Modellvergleich ist unvollständig. Die allgemeine
+                Rechtssuche hat noch keine fachliche Freigabe.
               </li>
               <li>
-                Endgültiger Kostenabgleich offen. Die statische Demo benötigt
-                keine bezahlten Modellaufrufe pro Besucher.
-              </li>
-              <li>
-                Lokale Tests sind dokumentiert. Gehostete GitHub-CI ist wegen
-                einer Abrechnungssperre nicht grün; kein Release-Tag v1.0.0.
-              </li>
-              <li>
-                Physisches iPhone, Android und Store-Veröffentlichung nicht
-                abgenommen. Sieben bekannte npm-Audit-Funde in nativer
-                Routing-/Build-Abhängigkeit sind im Projektstatus dokumentiert.
-              </li>
-              <li>
-                Impressum und Datenschutzerklärung enthalten sichtbare
-                Portfolio-Platzhalter. Kein Nachweis der Produktionsreife.
+                Die Tests auf echten Geräten und die Prüfung der Barrierefreiheit
+                stehen noch aus. Impressum und Datenschutz enthalten Platzhalter.
               </li>
             </ul>
           </details>

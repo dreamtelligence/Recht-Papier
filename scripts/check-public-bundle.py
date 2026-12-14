@@ -25,10 +25,20 @@ for example in examples:
         assert (DIST/'portfolio'/f"{example['id']}-{suffix}").is_file()
 print('Public bundle isolated; 3 hosted fictional results and all document/report PDFs verified.')
 
-# Only the already reviewed fictional native captures may be copied to the public gallery.
+# Preserve the original simulator captures separately from the browser preview.
 for source in (ROOT/'docs/portfolio/native').glob('*.png'):
     assert (DIST/'portfolio/native'/source.name).read_bytes()==source.read_bytes(),source.name
 assert (DIST/'portfolio/native/00-start.png').read_bytes()==(ROOT/'docs/screenshots/01-start.png').read_bytes()
 assert (DIST/'portfolio/native/00-startseite.png').read_bytes()==(ROOT/'docs/screenshots/startseite-2026-11-12.png').read_bytes()
 print('Nine original native screenshots verified byte for byte.')
 print('User-provided start image verified byte for byte.')
+
+# The current gallery is a browser preview with fictional cases only.
+previews = {"anmeldung", "aufnahme", "belege", "fallakte", "rechenweg",
+            "bericht", "rueckfrage", "widerspruch", "geaendert"}
+gallery = DIST / "portfolio/vorschau"
+assert {path.name for path in gallery.iterdir()} == {name + ".jpg" for name in previews}
+for image in gallery.iterdir():
+    source = ROOT / "apps/mobile/public/portfolio/vorschau" / image.name
+    assert image.read_bytes() == source.read_bytes(), image.name
+print("Nine app previews verified separately from historical iOS screenshots.")

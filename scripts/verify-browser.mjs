@@ -6,7 +6,8 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
 const root = new URL("../", import.meta.url).pathname.replace(/\/$/, "");
 const base = process.env.DEMO_URL || "http://127.0.0.1:3291";
 const live = base.startsWith("https:");
-const out = root + "/docs/portfolio";
+const out = process.env.PORTFOLIO_TEST_OUTPUT || root + "/docs/portfolio";
+await fs.mkdir(out + "/presentation", { recursive: true });
 const browser = await chromium.launch({
   ...(process.env.BROWSER_EXECUTABLE
     ? { executablePath: process.env.BROWSER_EXECUTABLE }
@@ -96,37 +97,55 @@ for (const width of [1440, 390]) {
     order.every((top, i) => i === 0 || top > order[i - 1]),
     "Product story must precede the technical demo",
   );
-  for (
-    const [index, title] of [
-      "Ankommen",
-      "Fall aufnehmen",
-      "Dokumente ordnen",
-      "Angaben bestätigen",
-      "Einordnung verstehen",
-      "Bericht mitnehmen",
-    ].entries()
-  ) {
-    await page.getByRole("group", {
-      name: "Bildschirm im iOS-Ablauf auswählen",
-    }).getByRole("button", { name: new RegExp(title) }).click();
-    const screenshot = page.locator(".native-preview img");
-    await screenshot.evaluate((image) => image.decode());
-    assert((await screenshot.getAttribute("alt")).startsWith(title));
-    assert.equal(
-      await page.getByRole("group", {
-        name: "Bildschirm im iOS-Ablauf auswählen",
-      }).locator("[aria-pressed=true]").count(),
-      1,
+  const gallery = page.getByRole("group", {
+    name: "Schritt in der App-Vorschau auswählen",
+  });
+  const steps = [
+    ["Ankommen", "anmeldung"],
+    ["Fall aufnehmen", "aufnahme"],
+    ["Dokumente ordnen", "fallakte"],
+    ["Angaben bestätigen", "belege"],
+    ["Einordnung verstehen", "rechenweg"],
+    ["Bericht mitnehmen", "bericht"],
+  ];
+  assert.equal(await gallery.getByRole("button").count(), steps.length);
+  async function checkPreview(image, file) {
+    const path = `/portfolio/vorschau/${file}.jpg`;
+    assert.equal(await image.getAttribute("src"), path);
+    await image.evaluate((img) => img.decode());
+    assert.deepEqual(
+      await image.evaluate((img) => [
+        img.naturalWidth, img.naturalHeight, img.closest("a").getAttribute("href"),
+      ]),
+      [780, 1560, path],
     );
-    if (index === 1) {
+  }
+  for (const [title, file] of steps) {
+    await gallery.getByRole("button", { name: new RegExp(title) }).click();
+    const screenshot = page.locator(".native-preview img");
+    await checkPreview(screenshot, file);
+    assert((await screenshot.getAttribute("alt")).startsWith(title));
+    assert.equal(await gallery.locator("[aria-pressed=true]").count(), 1);
+    assert.equal(
+      await page.locator(".native-preview figcaption a").getAttribute("href"),
+      await screenshot.getAttribute("src"),
+    );
+    if (file === "fallakte") {
       await page.locator("#ios-app").screenshot({
-        path: out + `/presentation/ios-flow-${width}.png`,
+        path: out + `/presentation/app-flow-${width}.png`,
       });
     }
   }
-  const firstScreen = page.getByRole("group", {
-    name: "Bildschirm im iOS-Ablauf auswählen",
-  }).getByRole("button", { name: /Ankommen/ });
+  const more = page.locator(".more-captures summary");
+  await more.click();
+  const extra = page.locator(".extra-captures img");
+  assert.equal(await extra.count(), 3);
+  for (const [i, file] of ["rueckfrage", "widerspruch", "geaendert"].entries()) {
+    await extra.nth(i).scrollIntoViewIfNeeded();
+    await checkPreview(extra.nth(i), file);
+  }
+  await more.click();
+  const firstScreen = gallery.getByRole("button", { name: /Ankommen/ });
   await firstScreen.focus();
   await page.keyboard.press("Enter");
   assert.equal(await firstScreen.getAttribute("aria-pressed"), "true");
@@ -241,7 +260,7 @@ await fs.writeFile(
       browser: "Brave/Chromium",
       viewports: [1440, 390],
       cases_per_viewport: 3,
-      native_screens_per_viewport: 6,
+      app_previews_per_viewport: 9,
       presentation_order_checked: true,
       pdf_downloads: 6,
       persistence_checked: true,
