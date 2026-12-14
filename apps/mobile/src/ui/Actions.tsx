@@ -6,10 +6,8 @@ import { papierTextur } from "./PaperScreen";
 /**
  * Die eine Aktion, die auf einem Bildschirm zählt.
  *
- * Gedruckter Block statt Software-Knopf: `radius.action` ist mit 4 bewusst
- * schärfer als die 8 der Eingabefelder, die Beschriftung ist gesetzt wie die
- * Wortmarke, und die Papierkörnung liegt auch über der Fläche — sonst schwebt
- * ein Fremdkörper auf dem Papier statt darauf gedruckt zu sein.
+ * Die Beschriftung folgt der Wortmarke. Die Papierkörnung lässt die Fläche
+ * wie einen Abdruck auf dem Papier wirken.
  *
  * 48 statt der üblichen 54 Punkt Höhe: die gefüllte Fläche ist das einzige
  * Massiv auf einem Bildschirm aus Linien und Text und zog sonst mehr Blick als
@@ -39,9 +37,9 @@ export function PrimaryAction({
       disabled={disabled}
       style={({ pressed }) => [pressed && !disabled && styles.gedrueckt]}
     >
-      <View style={[styles.flaeche, disabled && styles.matt]}>
+      <View style={[styles.flaeche, disabled && styles.inaktiv]}>
         <Image source={papierTextur} style={styles.koernung} resizeMode="cover" />
-        <Text style={styles.beschriftung}>{label}</Text>
+        <Text style={[styles.beschriftung, disabled && styles.inaktiveSchrift]}>{label}</Text>
       </View>
     </Pressable>
   );
@@ -136,5 +134,11 @@ const styles = StyleSheet.create({
     textDecorationLine: "underline",
   },
   gedrueckt: { transform: [{ translateY: 1 }] },
-  matt: { opacity: 0.42 },
+  inaktiv: {
+    backgroundColor: colors.inaktiv,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.falz,
+  },
+  inaktiveSchrift: { color: colors.inkSoft },
+  matt: { opacity: 0.58 },
 });

@@ -18,9 +18,13 @@ export function AppHeader({
   titel,
   zurueck = true,
   aktion,
+  schliessen = false,
+  beimZurueck,
 }: {
   titel: string;
   zurueck?: boolean;
+  schliessen?: boolean;
+  beimZurueck?: () => void;
   aktion?: { label: string; onPress: () => void };
 }) {
   const router = useRouter();
@@ -28,12 +32,12 @@ export function AppHeader({
   return (
     <View style={styles.zeile}>
       <View style={styles.links}>
-        {zurueck && router.canGoBack() ? (
+        {!schliessen && zurueck && (beimZurueck || router.canGoBack()) ? (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Zurück"
             hitSlop={14}
-            onPress={() => router.back()}
+            onPress={beimZurueck ?? (() => router.back())}
           >
             <Text style={styles.zurueck}>‹ Zurück</Text>
           </Pressable>
@@ -45,12 +49,17 @@ export function AppHeader({
       </Text>
 
       <View style={styles.rechts}>
-        {aktion ? (
+        {schliessen ? (
           <Pressable
             accessibilityRole="button"
+            accessibilityLabel="Schließen"
             hitSlop={14}
-            onPress={aktion.onPress}
+            onPress={() => router.back()}
           >
+            <Text style={styles.schliessen}>×</Text>
+          </Pressable>
+        ) : aktion ? (
+          <Pressable accessibilityRole="button" hitSlop={14} onPress={aktion.onPress}>
             <Text style={styles.aktion}>{aktion.label}</Text>
           </Pressable>
         ) : null}
@@ -60,21 +69,25 @@ export function AppHeader({
 }
 
 const styles = StyleSheet.create({
+  schliessen: { fontSize: 26, lineHeight: 32, color: colors.accentDark },
   zeile: {
     flexDirection: "row",
     alignItems: "center",
-    minHeight: 32,
+    minHeight: 42,
+    paddingBottom: 10,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.falz,
     marginBottom: 18,
   },
   // Gleich breite Flanken, damit der Titel wirklich mittig sitzt und nicht
   // dorthin rutscht, wo gerade weniger steht.
-  links: { width: 78, alignItems: "flex-start" },
-  rechts: { width: 78, alignItems: "flex-end" },
+  links: { width: 63, alignItems: "flex-start" },
+  rechts: { width: 63, alignItems: "flex-end" },
   titel: {
     flex: 1,
     textAlign: "center",
     fontFamily: fonts.serif,
-    fontSize: 11,
+    fontSize: 12,
     letterSpacing: 1.3,
     textTransform: "uppercase",
     color: colors.accentDark,

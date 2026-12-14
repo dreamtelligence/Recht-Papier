@@ -23,7 +23,12 @@ export const colors = {
   // Eintrag, der fehlt.
   lineSoft: "rgba(49, 48, 40, 0.13)",
   onAccent: "#fbf8f0",
-  success: "#455b52",
+  success: "#355849",
+  blatt: "rgba(255, 253, 245, 0.72)",
+  falz: "rgba(81, 69, 45, 0.26)",
+  rost: "#874326",
+  inaktiv: "rgba(55, 75, 74, 0.12)",
+  rand: "rgba(144, 71, 41, 0.28)",
 } as const;
 
 /**

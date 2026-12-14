@@ -15,3 +15,4 @@ export { Section, Waiting } from "./Section";
 export { Lineatur, ZEILE } from "./Lineatur";
 export { KontoKnopf } from "./KontoKnopf";
 export { MehrKnopf } from "./MehrKnopf";
+export { Blattkopf, Stempel, Zeichnung, Blatt, Anlage, Falz, Vermerk } from "./Papier";

@@ -1,7 +1,7 @@
 import { forwardRef } from "react";
 import { StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
 
-import { colors, fonts, radius } from "@/theme";
+import { colors, fonts } from "@/theme";
 
 type FieldProps = TextInputProps & {
   label: string;
@@ -25,11 +25,16 @@ export const Field = forwardRef<TextInput, FieldProps>(function Field(
       <Text style={styles.label}>{label}</Text>
       <TextInput
         ref={ref}
+        accessibilityLabel={label}
         style={[styles.eingabe, style]}
         placeholderTextColor={colors.inkSoft}
         {...props}
       />
-      {hinweis ? <Text style={styles.hinweis}>{hinweis}</Text> : null}
+      {hinweis ? (
+        <Text accessibilityLiveRegion="polite" style={styles.hinweis}>
+          {hinweis}
+        </Text>
+      ) : null}
     </View>
   );
 });
@@ -44,13 +49,18 @@ export const TextArea = forwardRef<TextInput, FieldProps>(function TextArea(
       <Text style={styles.label}>{label}</Text>
       <TextInput
         ref={ref}
+        accessibilityLabel={label}
         style={[styles.textflaeche, style]}
         placeholderTextColor={colors.inkSoft}
         multiline
         textAlignVertical="top"
         {...props}
       />
-      {hinweis ? <Text style={styles.hinweis}>{hinweis}</Text> : null}
+      {hinweis ? (
+        <Text accessibilityLiveRegion="polite" style={styles.hinweis}>
+          {hinweis}
+        </Text>
+      ) : null}
     </View>
   );
 });
@@ -73,7 +83,7 @@ export const CodeField = forwardRef<TextInput, Omit<FieldProps, "label"> & { lab
         maxLength={6}
         textContentType="oneTimeCode"
         autoComplete="one-time-code"
-        placeholder="000000"
+        placeholder="– – – – – –"
         {...props}
       />
     );
@@ -82,20 +92,22 @@ export const CodeField = forwardRef<TextInput, Omit<FieldProps, "label"> & { lab
 
 const feld = {
   borderWidth: 1,
-  borderColor: "rgba(49, 48, 40, 0.18)",
-  borderRadius: radius.control,
-  backgroundColor: "rgba(255, 253, 247, 0.64)",
+  borderColor: colors.falz,
+  borderRadius: 2,
+  backgroundColor: colors.blatt,
   color: colors.ink,
 } as const;
 
 const styles = StyleSheet.create({
   gruppe: { gap: 6 },
-  label: { fontSize: 12, fontWeight: "700", color: colors.ink },
+  label: { fontSize: 16, fontFamily: fonts.serifBold, color: colors.ink },
   eingabe: { ...feld, minHeight: 48, paddingHorizontal: 13, fontSize: 16 },
   textflaeche: {
     ...feld,
-    minHeight: 118,
-    padding: 13,
+    minHeight: 124,
+    borderLeftWidth: 2,
+    borderLeftColor: colors.rand,
+    padding: 15,
     fontFamily: fonts.serif,
     fontSize: 16,
     lineHeight: 23,
@@ -107,5 +119,5 @@ const styles = StyleSheet.create({
     fontFamily: fonts.serif,
     includeFontPadding: false,
   },
-  hinweis: { fontSize: 11, color: colors.inkSoft },
+  hinweis: { fontSize: 13, lineHeight: 19, color: colors.inkSoft },
 });

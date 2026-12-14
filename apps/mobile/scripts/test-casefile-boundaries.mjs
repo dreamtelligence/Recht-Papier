@@ -187,18 +187,25 @@ test('intake refresh synchronizes untouched facts, preserves edits and recovers 
   const fact={key:'receipt_on',value:'2026-08-31',confirmed:false,evidence:{document_id:'doc',page:1,quote:'Zugang am: 2026-08-31'}};
   const jsx=(type,props)=>({type,props});
   const Component=load('apps/mobile/src/features/faelle/TerminationInput.tsx',{
-    react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{Pressable:'Pressable',Text:'Text',View:'View'},
+    react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{Pressable:'Pressable',Text:'Text',View:'View',StyleSheet:{create:x=>x},Alert:{alert:(_title,_text,options)=>{dialog=options}}},
+    'expo-router/react-navigation':{usePreventRemove:(blocked,action)=>{guard=blocked?action:null}},
+    '@/lib/format':{datum:v=>v},
     '@portfolio/termination':{displayValue:v=>v,extractTerminationFacts:docs=>docs.some(d=>d.extracted_text)?[fact]:[],FACT_LABELS:{receipt_on:'Zugang'},FACT_OPTIONS:{}},
-    '@/ui':Object.fromEntries(['Body','Field','Message','Muted','PrimaryAction','SecondaryAction'].map(v=>[v,v])),
-    '@/theme':{colors:{line:'line',accentDark:'accent'}},'./api':{dokumentLesen:async()=>{throw Error('unreadable')},saveTerminationInput:async()=>{}},
+    '@/ui':Object.fromEntries(['Body','Field','Message','Muted','PrimaryAction','SecondaryAction','PaperScrollScreen','AppHeader','Title','Falz','Vermerk','Label','Anlage'].map(v=>[v,v])),
+    '@/theme':{colors:{line:'line',accentDark:'accent'},fonts:{}},'./api':{dokumentLesen:async()=>{throw Error('unreadable')},saveTerminationInput:async()=>{}},
   }).TerminationInput;
-  const props={caseId:'case',input:null,documents:[],onSaved:async()=>{throw Error('reload failed')}};
+  let dialog=[],closed=false,guard=null;
+  const props={schliessen:()=>{closed=true},caseId:'case',input:null,documents:[],onSaved:async()=>{throw Error('reload failed')}};
   function render(){for(let n=0;n<10;n++){cursor=0;pending=[];changed=false;const tree=Component(props);for(const fn of pending)fn();if(!changed)return tree}throw Error('Render loop')}
   function find(tree,predicate){if(!tree||typeof tree!=='object')return null;if(predicate(tree))return tree;for(const child of [tree.props?.children].flat(Infinity)){const found=find(child,predicate);if(found)return found}return null}
   let tree=render();assert.equal(find(tree,n=>n.props?.accessibilityRole==='checkbox'),null);
   props.documents=[{id:'doc',file_name:'synthetic.pdf',extracted_text:'Zugang am: 2026-08-31',extracted_pages:['Zugang am: 2026-08-31']}];
   tree=render();const checkbox=find(tree,n=>n.props?.accessibilityRole==='checkbox');assert(checkbox);assert.equal(checkbox.props.accessibilityState.checked,false);
   checkbox.props.onPress();tree=render();assert.equal(find(tree,n=>n.props?.accessibilityRole==='checkbox').props.accessibilityState.checked,true);
+  assert(find(tree.props.fuss,n=>n.props?.children==='Nicht gespeichert'));
+  assert.equal(guard,find(tree,n=>n.type==='AppHeader').props.beimZurueck);
+  guard();
+  assert.equal(closed,false);assert.equal(dialog[1].style,'destructive');
   props.input={version:'1.0',as_of:'2026-11-16',facts:[{...fact,confirmed:false}]};props.documents=[...props.documents];
   tree=render();assert.equal(find(tree,n=>n.props?.accessibilityRole==='checkbox').props.accessibilityState.checked,true);
   props.documents=[{...props.documents[0],processing_error:'failed'}];tree=render();
@@ -206,7 +213,40 @@ test('intake refresh synchronizes untouched facts, preserves edits and recovers 
   // onPress intentionally returns void; await the async event's two microtasks.
   await new Promise(resolve=>setImmediate(resolve));tree=render();
   assert.equal(find(tree,n=>n.props?.label==='PDF-Texte lesen / erneut versuchen').props.disabled,false);
-  assert(find(tree,n=>n.type==='Message'&&String(n.props.children).includes('neu geladen')));
+  assert(find(tree.props.fuss,n=>n.type==='Message'&&String(n.props.children).includes('neu geladen')));
+  assert.equal(closed,false);
+  props.onSaved=async()=>true;
+  tree=render();
+  find(tree.props.fuss,n=>n.type==='PrimaryAction').props.onPress();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(closed,true);
+});
+test('case summary hides old results for interrupted, running, stale and rejected checks',()=>{
+  const base='apps/mobile/src/features/faelle/';
+  const {aktenstand}=load(base+'aktenstand.ts',{'./analyse-status':load(base+'analyse-status.ts',{})});
+  const fall={status:'analysiert',input_revision:2,termination_input:{facts:[{confirmed:true}]}};
+  const analyse={input_revision:2,released:true,structured_result:{uncertainties:['Missing date']}};
+  const schreiben=[{kind:'bericht',input_revision:1},{kind:'bericht',input_revision:2}];
+  const stand=(changes={},a=analyse)=>aktenstand({fall:{...fall,...changes},analyse:a,schreiben});
+  assert.equal(stand().bericht,schreiben[1]);
+  assert.deepEqual(stand().offen,['Missing date']);
+  for (const result of [stand({status:'in_pruefung',run_expires_at:'2999-01-01'}),stand({status:'in_pruefung'}),stand({input_revision:3}),stand({status:'fehlgeschlagen'}),stand({},{...analyse,released:false})]){
+    assert.equal(result.ergebnis,null);assert.equal(result.bericht,undefined);
+  }
+  assert.equal(stand({input_revision:3}).neuPruefen,true);
+  assert.equal(stand({status:'in_pruefung',run_expires_at:'2999-01-01'}).neuPruefen,false);
+});
+test('styled report preserves exact selectable text including evidence and line breaks',()=>{
+  const jsx=(type,props)=>({type,props});
+  const {Berichtstext}=load('apps/mobile/src/features/faelle/SchreibenVorschau.tsx',{
+    'react':{},'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{Text:'Text',StyleSheet:{create:x=>x}},
+    'expo-router':{},'@/features/faelle/api':{},'@/features/faelle/export':{},'@/features/faelle/typen':{},
+    '@/lib/fehler':{},'@/lib/format':{},'@/ui':{},'@/theme':{colors:{},fonts:{}},
+  });
+  const original='Recht & Papier · Bericht zur Fallakte\n\nChronologie\n\nBeleg:  A.\r\n\nhttps://example.org\n';
+  const tree=Berichtstext({text:original});
+  assert.equal(tree.props.selectable,true);
+  assert.equal(tree.props.children.map(t=>typeof t==='string'?t:t.props.children).join(''),original);
 });
 let failed=0;
 for(const [name,fn] of tests) {try{await fn();console.log('PASS '+name)}catch(error){failed++;console.error('FAIL '+name+'\n'+error.stack)}}

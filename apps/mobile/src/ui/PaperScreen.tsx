@@ -50,10 +50,7 @@ export function PaperScreen({
       onLayout={onLayout}
     >
       <View
-        style={[
-          styles.inhalt,
-          { paddingTop: insets.top + oben, paddingBottom: insets.bottom + unten },
-        ]}
+        style={[styles.inhalt, { paddingTop: insets.top + oben, paddingBottom: insets.bottom + unten }]}
       >
         {children}
       </View>
@@ -76,10 +73,12 @@ export function PaperScrollScreen({
   oben = 18,
   unten = 28,
   refreshControl,
+  fuss,
 }: {
   children: ReactNode;
   oben?: number;
   unten?: number;
+  fuss?: ReactNode;
   refreshControl?: ReactElement<RefreshControlProps>;
 }) {
   const insets = useSafeAreaInsets();
@@ -87,14 +86,14 @@ export function PaperScrollScreen({
   return (
     <ImageBackground source={papierTextur} resizeMode="cover" style={styles.flaeche}>
       <KeyboardAvoidingView
-        style={styles.flaeche}
+        style={styles.tastatur}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <ScrollView
           style={{ marginTop: insets.top }}
           contentContainerStyle={[
             styles.rollInhalt,
-            { paddingTop: oben, paddingBottom: insets.bottom + unten },
+            { paddingTop: oben, paddingBottom: (fuss ? 0 : insets.bottom) + unten },
           ]}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive"
@@ -102,12 +101,22 @@ export function PaperScrollScreen({
         >
           {children}
         </ScrollView>
+        {fuss ? <View style={[styles.fuss, { paddingBottom: insets.bottom + 12 }]}>{fuss}</View> : null}
       </KeyboardAvoidingView>
     </ImageBackground>
   );
 }
 
 const styles = StyleSheet.create({
+  fuss: {
+    paddingHorizontal: spacing.page,
+    paddingTop: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.falz,
+    backgroundColor: colors.paper,
+    gap: 8,
+  },
+  tastatur: { flex: 1 },
   flaeche: { flex: 1, backgroundColor: colors.paper },
   inhalt: { flex: 1, paddingHorizontal: spacing.page },
   rollInhalt: { paddingHorizontal: spacing.page, flexGrow: 1 },
